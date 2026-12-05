@@ -1,4 +1,4 @@
-﻿namespace MiniSupermarket.WinForms
+namespace MiniSupermarket.WinForms
 {
     partial class Form1
     {
@@ -19,6 +19,7 @@
             this.lblSubTitle = new System.Windows.Forms.Label();
             this.btnCategories = new System.Windows.Forms.Button();
             this.btnCustomers = new System.Windows.Forms.Button();
+            this.btnLogout = new System.Windows.Forms.Button();
             this.lblStudent = new System.Windows.Forms.Label();
             this.panelHeader = new System.Windows.Forms.Panel();
             this.panelHeader.SuspendLayout();
@@ -35,24 +36,26 @@
             this.panelHeader.TabIndex = 0;
 
             // lblTitle
-            this.lblTitle.AutoSize = true;
+            this.lblTitle.AutoSize = false;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.White;
-            this.lblTitle.Location = new System.Drawing.Point(50, 20);
+            this.lblTitle.Location = new System.Drawing.Point(0, 18);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(520, 32);
+            this.lblTitle.Size = new System.Drawing.Size(620, 38);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI";
+            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // lblSubTitle
-            this.lblSubTitle.AutoSize = true;
+            this.lblSubTitle.AutoSize = false;
             this.lblSubTitle.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.lblSubTitle.ForeColor = System.Drawing.Color.LightSkyBlue;
-            this.lblSubTitle.Location = new System.Drawing.Point(120, 60);
+            this.lblSubTitle.Location = new System.Drawing.Point(0, 62);
             this.lblSubTitle.Name = "lblSubTitle";
-            this.lblSubTitle.Size = new System.Drawing.Size(380, 20);
+            this.lblSubTitle.Size = new System.Drawing.Size(620, 26);
             this.lblSubTitle.TabIndex = 1;
             this.lblSubTitle.Text = "Giao diện Client WinForms kết nối Web API .NET 8";
+            this.lblSubTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // btnCategories
             this.btnCategories.BackColor = System.Drawing.Color.DodgerBlue;
@@ -80,21 +83,36 @@
             this.btnCustomers.UseVisualStyleBackColor = false;
             this.btnCustomers.Click += new System.EventHandler(this.btnCustomers_Click);
 
+            // btnLogout
+            this.btnLogout.BackColor = System.Drawing.Color.IndianRed;
+            this.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnLogout.ForeColor = System.Drawing.Color.White;
+            this.btnLogout.Location = new System.Drawing.Point(210, 295);
+            this.btnLogout.Name = "btnLogout";
+            this.btnLogout.Size = new System.Drawing.Size(200, 38);
+            this.btnLogout.TabIndex = 3;
+            this.btnLogout.Text = "Đăng xuất / Đổi tài khoản";
+            this.btnLogout.UseVisualStyleBackColor = false;
+            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
+
             // lblStudent
-            this.lblStudent.AutoSize = true;
+            this.lblStudent.AutoSize = false;
             this.lblStudent.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Italic);
             this.lblStudent.ForeColor = System.Drawing.Color.DimGray;
-            this.lblStudent.Location = new System.Drawing.Point(170, 310);
+            this.lblStudent.Location = new System.Drawing.Point(0, 345);
             this.lblStudent.Name = "lblStudent";
-            this.lblStudent.Size = new System.Drawing.Size(280, 17);
-            this.lblStudent.TabIndex = 3;
-            this.lblStudent.Text = "Sinh viên thực hiện: Nguyễn Nghĩa Nhân - 2123110146 (CCQ2411G)";
+            this.lblStudent.Size = new System.Drawing.Size(620, 24);
+            this.lblStudent.TabIndex = 4;
+            this.lblStudent.Text = "Sinh viên thực hiện: Nguyễn Nghĩa Nhân - 2123110146";
+            this.lblStudent.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // Form1
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(620, 350);
+            this.ClientSize = new System.Drawing.Size(620, 382);
             this.Controls.Add(this.lblStudent);
+            this.Controls.Add(this.btnLogout);
             this.Controls.Add(this.btnCustomers);
             this.Controls.Add(this.btnCategories);
             this.Controls.Add(this.panelHeader);
@@ -103,6 +121,7 @@
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "MiniSupermarket - Bảng điều khiển chính";
+            this.Load += new System.EventHandler(this.Form1_Load);
             this.panelHeader.ResumeLayout(false);
             this.panelHeader.PerformLayout();
             this.ResumeLayout(false);
@@ -113,6 +132,7 @@
         private System.Windows.Forms.Label lblSubTitle;
         private System.Windows.Forms.Button btnCategories;
         private System.Windows.Forms.Button btnCustomers;
+        private System.Windows.Forms.Button btnLogout;
         private System.Windows.Forms.Label lblStudent;
         private System.Windows.Forms.Panel panelHeader;
     }

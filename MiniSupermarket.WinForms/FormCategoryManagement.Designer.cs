@@ -156,7 +156,7 @@ namespace MiniSupermarket.WinForms
             this.btnDelete.ForeColor = System.Drawing.Color.White;
             this.btnDelete.Location = new System.Drawing.Point(345, 113);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(100, 32);
+            this.btnDelete.Size = new System.Drawing.Size(130, 32);
             this.btnDelete.TabIndex = 8;
             this.btnDelete.Text = "Xóa";
             this.btnDelete.UseVisualStyleBackColor = false;
@@ -167,7 +167,7 @@ namespace MiniSupermarket.WinForms
             // 
             this.btnLoad.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(162)))), ((int)(((byte)(184)))));
             this.btnLoad.ForeColor = System.Drawing.Color.White;
-            this.btnLoad.Location = new System.Drawing.Point(455, 113);
+            this.btnLoad.Location = new System.Drawing.Point(485, 113);
             this.btnLoad.Name = "btnLoad";
             this.btnLoad.Size = new System.Drawing.Size(100, 32);
             this.btnLoad.TabIndex = 9;

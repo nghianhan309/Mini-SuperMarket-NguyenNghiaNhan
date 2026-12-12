@@ -28,8 +28,14 @@ namespace MiniSupermarket.WinForms {
             return client;
         }
 
-        // Sự kiện Form vừa bật lên: Hiển thị vai trò và tự động tải dữ liệu từ API lên bảng
+        // Sự kiện Form vừa bật lên: Phân quyền giao diện, hiển thị vai trò và tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e) {
+            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa nhóm hàng
+            if (SessionManager.CurrentRole != "Admin") {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             if (!string.IsNullOrEmpty(SessionManager.CurrentRole)) {
                 this.Text = $"Quản lý Nhóm hàng hóa - Quyền hiện tại: {SessionManager.CurrentRole}";
             }
@@ -139,6 +145,8 @@ namespace MiniSupermarket.WinForms {
                         MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         await LoadDataAsync();
                         ClearInputs();
+                    } else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden) {
+                        MessageBox.Show("Bạn không có quyền xóa nhóm hàng! (Chỉ Admin)", "Từ chối truy cập (403)", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     } else {
                         MessageBox.Show($"Xóa thất bại! (HTTP {(int)response.StatusCode})", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }

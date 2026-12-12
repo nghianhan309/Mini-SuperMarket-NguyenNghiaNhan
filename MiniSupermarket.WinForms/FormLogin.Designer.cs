@@ -51,7 +51,7 @@ namespace MiniSupermarket.WinForms {
             this.lblSubTitle.Name = "lblSubTitle";
             this.lblSubTitle.Size = new System.Drawing.Size(440, 22);
             this.lblSubTitle.TabIndex = 1;
-            this.lblSubTitle.Text = "MiniSupermarket System - Xác thực JWT";
+            this.lblSubTitle.Text = "Kitchen Express - Đồ gia dụng Nhà bếp (JWT & SQL Server)";
             this.lblSubTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // lblUser
@@ -129,7 +129,7 @@ namespace MiniSupermarket.WinForms {
             this.MaximizeBox = false;
             this.Name = "FormLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Đăng nhập - MiniSupermarket";
+            this.Text = "Đăng nhập - Kitchen Express";
             this.panelHeader.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();

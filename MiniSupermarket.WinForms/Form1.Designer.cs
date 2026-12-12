@@ -43,7 +43,7 @@ namespace MiniSupermarket.WinForms
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(620, 38);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI";
+            this.lblTitle.Text = "KITCHEN EXPRESS - ĐỒ GIA DỤNG NHÀ BẾP";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // lblSubTitle
@@ -120,7 +120,7 @@ namespace MiniSupermarket.WinForms
             this.MaximizeBox = false;
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "MiniSupermarket - Bảng điều khiển chính";
+            this.Text = "Kitchen Express - Bảng điều khiển chính";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.panelHeader.ResumeLayout(false);
             this.panelHeader.PerformLayout();

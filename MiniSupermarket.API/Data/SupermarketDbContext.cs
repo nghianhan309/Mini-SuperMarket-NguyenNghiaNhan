@@ -1,0 +1,188 @@
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Models;
+
+namespace MiniSupermarket.API.Data {
+    // DbContext đại diện cho phiên làm việc với CSDL SQL Server của hệ thống Kitchen Express
+    public class SupermarketDbContext : DbContext {
+        public SupermarketDbContext(DbContextOptions<SupermarketDbContext> options) : base(options) { }
+
+        // Khai báo đủ 6 bảng cốt lõi của đồ án
+        public DbSet<User> Users { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Product> Products { get; set; }
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderDetail> OrderDetails { get; set; }
+
+        // Cấu hình quan hệ khóa ngoại và dữ liệu mẫu ban đầu (Data Seeding: 15 dòng/bảng)
+        protected override void OnModelCreating(ModelBuilder modelBuilder) {
+            base.OnModelCreating(modelBuilder);
+
+            // Đảm bảo Username và PhoneNumber là duy nhất
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Username)
+                .IsUnique();
+
+            modelBuilder.Entity<Customer>()
+                .HasIndex(c => c.PhoneNumber)
+                .IsUnique();
+
+            // Cấu hình DeleteBehavior tránh lỗi multiple cascade paths trên SQL Server
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.Category)
+                .WithMany(c => c.Products)
+                .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.Customer)
+                .WithMany(c => c.Orders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<OrderDetail>()
+                .HasOne(od => od.Order)
+                .WithMany(o => o.OrderDetails)
+                .HasForeignKey(od => od.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<OrderDetail>()
+                .HasOne(od => od.Product)
+                .WithMany(p => p.OrderDetails)
+                .HasForeignKey(od => od.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // =========================================================================
+            // 1. BẢNG USERS (15 dòng mẫu - Nhân viên cửa hàng Kitchen Express)
+            // =========================================================================
+            modelBuilder.Entity<User>().HasData(
+                new User { UserId = 1, Username = "admin", Password = "123456", FullName = "Nguyễn Nghĩa Nhân", Role = "Admin", PhoneNumber = "0901000001", IsActive = true },
+                new User { UserId = 2, Username = "cashier", Password = "123456", FullName = "Trần Minh Tuấn", Role = "Cashier", PhoneNumber = "0901000002", IsActive = true },
+                new User { UserId = 3, Username = "cashier02", Password = "123456", FullName = "Lê Thị Kim Anh", Role = "Cashier", PhoneNumber = "0901000003", IsActive = true },
+                new User { UserId = 4, Username = "cashier03", Password = "123456", FullName = "Phạm Quốc Huy", Role = "Cashier", PhoneNumber = "0901000004", IsActive = true },
+                new User { UserId = 5, Username = "cashier04", Password = "123456", FullName = "Võ Ngọc Hân", Role = "Cashier", PhoneNumber = "0901000005", IsActive = true },
+                new User { UserId = 6, Username = "cashier05", Password = "123456", FullName = "Đặng Gia Bảo", Role = "Cashier", PhoneNumber = "0901000006", IsActive = true },
+                new User { UserId = 7, Username = "cashier06", Password = "123456", FullName = "Bùi Thảo Vy", Role = "Cashier", PhoneNumber = "0901000007", IsActive = true },
+                new User { UserId = 8, Username = "cashier07", Password = "123456", FullName = "Hoàng Anh Khoa", Role = "Cashier", PhoneNumber = "0901000008", IsActive = true },
+                new User { UserId = 9, Username = "cashier08", Password = "123456", FullName = "Đỗ Mỹ Linh", Role = "Cashier", PhoneNumber = "0901000009", IsActive = true },
+                new User { UserId = 10, Username = "cashier09", Password = "123456", FullName = "Ngô Thanh Tùng", Role = "Cashier", PhoneNumber = "0901000010", IsActive = true },
+                new User { UserId = 11, Username = "cashier10", Password = "123456", FullName = "Dương Bảo Ngọc", Role = "Cashier", PhoneNumber = "0901000011", IsActive = true },
+                new User { UserId = 12, Username = "manager01", Password = "123456", FullName = "Phan Văn Hùng", Role = "Admin", PhoneNumber = "0901000012", IsActive = true },
+                new User { UserId = 13, Username = "manager02", Password = "123456", FullName = "Huỳnh Thu Trang", Role = "Admin", PhoneNumber = "0901000013", IsActive = true },
+                new User { UserId = 14, Username = "cashier11", Password = "123456", FullName = "Trương Hữu Nghĩa", Role = "Cashier", PhoneNumber = "0901000014", IsActive = true },
+                new User { UserId = 15, Username = "cashier12", Password = "123456", FullName = "Lý Thanh Trúc", Role = "Cashier", PhoneNumber = "0901000015", IsActive = true }
+            );
+
+            // =========================================================================
+            // 2. BẢNG CATEGORIES (15 dòng mẫu - Nhóm Đồ gia dụng Nhà bếp Kitchen Express)
+            // =========================================================================
+            modelBuilder.Entity<Category>().HasData(
+                new Category { CategoryId = 1, CategoryName = "Nồi & Bộ nồi inox", Description = "Nồi inox 304, bộ nồi 3 đáy dùng cho bếp từ và bếp gas" },
+                new Category { CategoryId = 2, CategoryName = "Chảo chống dính", Description = "Chảo đáy từ, chảo sâu lòng phủ đá hoa cương chống dính" },
+                new Category { CategoryId = 3, CategoryName = "Dao kéo & Dụng cụ cắt", Description = "Dao thái, dao chặt, kéo cắt gà, dụng cụ bào gọt rau củ" },
+                new Category { CategoryId = 4, CategoryName = "Nồi chiên không dầu", Description = "Nồi chiên không dầu cơ và điện tử dung tích 4L - 12L" },
+                new Category { CategoryId = 5, CategoryName = "Máy xay & Máy ép", Description = "Máy xay sinh tố, máy xay thịt, máy ép chậm trái cây" },
+                new Category { CategoryId = 6, CategoryName = "Nồi cơm & Nồi áp suất điện", Description = "Nồi cơm điện tử, nồi cơm cao tần, nồi áp suất đa năng" },
+                new Category { CategoryId = 7, CategoryName = "Hộp đựng & Bảo quản thực phẩm", Description = "Hộp thủy tinh chịu nhiệt, hộp nhựa Lock&Lock, hũ gia vị" },
+                new Category { CategoryId = 8, CategoryName = "Chén bát & Đĩa sứ", Description = "Bộ chén cơm, tô canh, đĩa sứ cao cấp Minh Long & gốm Nhật" },
+                new Category { CategoryId = 9, CategoryName = "Ly tách & Bình giữ nhiệt", Description = "Bình giữ nhiệt inox 304, bộ ly thủy tinh, phin pha cà phê" },
+                new Category { CategoryId = 10, CategoryName = "Dụng cụ làm bánh", Description = "Khuôn nướng silicon, cân tiểu ly, phới lồng, máy đánh trứng" },
+                new Category { CategoryId = 11, CategoryName = "Thớt & Kệ úp chén", Description = "Thớt gỗ nghiến, thớt kháng khuẩn, kệ úp chén inox 2 tầng" },
+                new Category { CategoryId = 12, CategoryName = "Bếp điện & Bếp từ", Description = "Bếp từ đơn, bếp hồng ngoại, bếp lẩu nướng điện gia đình" },
+                new Category { CategoryId = 13, CategoryName = "Dụng cụ nấu ăn cầm tay", Description = "Vá canh, sạn gỗ, kẹp gắp thức ăn, rây lọc inox" },
+                new Category { CategoryId = 14, CategoryName = "Ấm đun siêu tốc & Pha trà", Description = "Ấm siêu tốc 2 lớp giữ nhiệt, bình thủy điện, ấm pha trà thủy tinh" },
+                new Category { CategoryId = 15, CategoryName = "Khăn bếp & Vệ sinh nhà bếp", Description = "Khăn lau bếp sợi microfiber, găng tay cách nhiệt, bàn chải cọ nồi" }
+            );
+
+            // =========================================================================
+            // 3. BẢNG PRODUCTS (15 dòng mẫu - Sản phẩm Đồ gia dụng Kitchen Express)
+            // =========================================================================
+            modelBuilder.Entity<Product>().HasData(
+                new Product { ProductId = 1, Barcode = "8938501000001", ProductName = "Bộ 3 nồi inox 304 Sunhouse SHG2503", Price = 1250000m, StockQuantity = 25, CategoryId = 1 },
+                new Product { ProductId = 2, Barcode = "8938501000002", ProductName = "Chảo chống dính sâu lòng Elmich 28cm", Price = 420000m, StockQuantity = 40, CategoryId = 2 },
+                new Product { ProductId = 3, Barcode = "8938501000003", ProductName = "Bộ dao nhà bếp 6 món thép không gỉ Lock&Lock", Price = 690000m, StockQuantity = 30, CategoryId = 3 },
+                new Product { ProductId = 4, Barcode = "8938501000004", ProductName = "Nồi chiên không dầu Philips HD9252 4.1L", Price = 2490000m, StockQuantity = 18, CategoryId = 4 },
+                new Product { ProductId = 5, Barcode = "8938501000005", ProductName = "Máy xay sinh tố đa năng Panasonic MX-EX1011", Price = 980000m, StockQuantity = 22, CategoryId = 5 },
+                new Product { ProductId = 6, Barcode = "8938501000006", ProductName = "Nồi cơm điện tử Toshiba 1.8L RC-18NTFV", Price = 1890000m, StockQuantity = 20, CategoryId = 6 },
+                new Product { ProductId = 7, Barcode = "8938501000007", ProductName = "Bộ 4 hộp thủy tinh chịu nhiệt Glasslock", Price = 360000m, StockQuantity = 55, CategoryId = 7 },
+                new Product { ProductId = 8, Barcode = "8938501000008", ProductName = "Bộ 10 chén cơm sứ trắng Minh Long Daisy", Price = 320000m, StockQuantity = 45, CategoryId = 8 },
+                new Product { ProductId = 9, Barcode = "8938501000009", ProductName = "Bình giữ nhiệt inox 304 Lock&Lock 500ml", Price = 285000m, StockQuantity = 60, CategoryId = 9 },
+                new Product { ProductId = 10, Barcode = "8938501000010", ProductName = "Máy đánh trứng cầm tay Bluestone HMB-6333S", Price = 495000m, StockQuantity = 28, CategoryId = 10 },
+                new Product { ProductId = 11, Barcode = "8938501000011", ProductName = "Thớt gỗ tre kháng khuẩn kèm rãnh thoát nước", Price = 165000m, StockQuantity = 70, CategoryId = 11 },
+                new Product { ProductId = 12, Barcode = "8938501000012", ProductName = "Bếp từ đơn cảm ứng Kangaroo KG15IC1", Price = 890000m, StockQuantity = 24, CategoryId = 12 },
+                new Product { ProductId = 13, Barcode = "8938501000013", ProductName = "Bộ 5 dụng cụ nấu ăn silicon chịu nhiệt cao cấp", Price = 240000m, StockQuantity = 50, CategoryId = 13 },
+                new Product { ProductId = 14, Barcode = "8938501000014", ProductName = "Ấm đun siêu tốc 2 lớp Inox Sunhouse 1.8L", Price = 310000m, StockQuantity = 38, CategoryId = 14 },
+                new Product { ProductId = 15, Barcode = "8938501000015", ProductName = "Bộ 5 khăn lau bếp Microfiber thấm hút nhanh", Price = 75000m, StockQuantity = 100, CategoryId = 15 }
+            );
+
+            // =========================================================================
+            // 4. BẢNG CUSTOMERS (15 dòng mẫu - Khách hàng thân thiết Kitchen Express)
+            // =========================================================================
+            modelBuilder.Entity<Customer>().HasData(
+                new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0901122334", Address = "Quận 1, TP. HCM", RewardPoints = 150, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 2, CustomerName = "Trần Thị Bích", PhoneNumber = "0918877665", Address = "Quận 3, TP. HCM", RewardPoints = 50, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 3, CustomerName = "Lê Văn Cường", PhoneNumber = "0983344556", Address = "Quận Gò Vấp, TP. HCM", RewardPoints = 10, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 4, CustomerName = "Phạm Hồng Nhung", PhoneNumber = "0988456789", Address = "Quận Bình Thạnh, TP. HCM", RewardPoints = 520, MembershipRank = "Bạch Kim" },
+                new Customer { CustomerId = 5, CustomerName = "Võ Thành Nam", PhoneNumber = "0909567890", Address = "Quận Phú Nhuận, TP. HCM", RewardPoints = 80, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 6, CustomerName = "Đặng Thị Mai", PhoneNumber = "0912345601", Address = "Quận Tân Bình, TP. HCM", RewardPoints = 210, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 7, CustomerName = "Bùi Minh Đức", PhoneNumber = "0934567802", Address = "TP. Thủ Đức, TP. HCM", RewardPoints = 35, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 8, CustomerName = "Hoàng Ngọc Lan", PhoneNumber = "0976543203", Address = "Quận 7, TP. HCM", RewardPoints = 640, MembershipRank = "Bạch Kim" },
+                new Customer { CustomerId = 9, CustomerName = "Đỗ Quang Vinh", PhoneNumber = "0903456704", Address = "Quận 10, TP. HCM", RewardPoints = 95, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 10, CustomerName = "Ngô Bảo Châu", PhoneNumber = "0919876505", Address = "Quận 5, TP. HCM", RewardPoints = 180, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 11, CustomerName = "Dương Khánh Linh", PhoneNumber = "0982345606", Address = "Quận 4, TP. HCM", RewardPoints = 25, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 12, CustomerName = "Phan Gia Khang", PhoneNumber = "0908765407", Address = "Quận Tân Phú, TP. HCM", RewardPoints = 130, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 13, CustomerName = "Huỳnh Thúy Hằng", PhoneNumber = "0938123408", Address = "Quận Bình Tân, TP. HCM", RewardPoints = 310, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 14, CustomerName = "Trương Quốc Trung", PhoneNumber = "0977112209", Address = "Quận 6, TP. HCM", RewardPoints = 45, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 15, CustomerName = "Lý Ngọc Quỳnh", PhoneNumber = "0905223310", Address = "Quận 11, TP. HCM", RewardPoints = 720, MembershipRank = "Bạch Kim" }
+            );
+
+            // =========================================================================
+            // 5. BẢNG ORDERS (15 dòng mẫu - Hóa đơn bán lẻ tại quầy Kitchen Express)
+            // =========================================================================
+            modelBuilder.Entity<Order>().HasData(
+                new Order { OrderId = 1, OrderDate = new DateTime(2026, 12, 1, 9, 15, 0), TotalAmount = 1250000m, PaymentMethod = "Chuyển khoản", Status = "Hoàn thành", UserId = 2, CustomerId = 1 },
+                new Order { OrderId = 2, OrderDate = new DateTime(2026, 12, 1, 14, 30, 0), TotalAmount = 840000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 2, CustomerId = 2 },
+                new Order { OrderId = 3, OrderDate = new DateTime(2026, 12, 2, 10, 0, 0), TotalAmount = 690000m, PaymentMethod = "Thẻ", Status = "Hoàn thành", UserId = 3, CustomerId = 3 },
+                new Order { OrderId = 4, OrderDate = new DateTime(2026, 12, 2, 16, 45, 0), TotalAmount = 2490000m, PaymentMethod = "Chuyển khoản", Status = "Hoàn thành", UserId = 4, CustomerId = 4 },
+                new Order { OrderId = 5, OrderDate = new DateTime(2026, 12, 3, 11, 20, 0), TotalAmount = 980000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 5, CustomerId = 5 },
+                new Order { OrderId = 6, OrderDate = new DateTime(2026, 12, 4, 9, 50, 0), TotalAmount = 1890000m, PaymentMethod = "Thẻ", Status = "Hoàn thành", UserId = 6, CustomerId = 6 },
+                new Order { OrderId = 7, OrderDate = new DateTime(2026, 12, 4, 15, 10, 0), TotalAmount = 720000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 7, CustomerId = 7 },
+                new Order { OrderId = 8, OrderDate = new DateTime(2026, 12, 5, 10, 40, 0), TotalAmount = 640000m, PaymentMethod = "Chuyển khoản", Status = "Hoàn thành", UserId = 8, CustomerId = 8 },
+                new Order { OrderId = 9, OrderDate = new DateTime(2026, 12, 6, 13, 25, 0), TotalAmount = 570000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 9, CustomerId = 9 },
+                new Order { OrderId = 10, OrderDate = new DateTime(2026, 12, 7, 17, 5, 0), TotalAmount = 495000m, PaymentMethod = "Chuyển khoản", Status = "Hoàn thành", UserId = 10, CustomerId = 10 },
+                new Order { OrderId = 11, OrderDate = new DateTime(2026, 12, 8, 9, 30, 0), TotalAmount = 330000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 11, CustomerId = 11 },
+                new Order { OrderId = 12, OrderDate = new DateTime(2026, 12, 9, 11, 15, 0), TotalAmount = 890000m, PaymentMethod = "Thẻ", Status = "Hoàn thành", UserId = 1, CustomerId = 12 },
+                new Order { OrderId = 13, OrderDate = new DateTime(2026, 12, 10, 14, 50, 0), TotalAmount = 480000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 14, CustomerId = 13 },
+                new Order { OrderId = 14, OrderDate = new DateTime(2026, 12, 11, 16, 20, 0), TotalAmount = 620000m, PaymentMethod = "Chuyển khoản", Status = "Hoàn thành", UserId = 15, CustomerId = 14 },
+                new Order { OrderId = 15, OrderDate = new DateTime(2026, 12, 12, 8, 45, 0), TotalAmount = 225000m, PaymentMethod = "Tiền mặt", Status = "Hoàn thành", UserId = 2, CustomerId = 15 }
+            );
+
+            // =========================================================================
+            // 6. BẢNG ORDERDETAILS (15 dòng mẫu - Chi tiết hóa đơn khớp 100% với Orders)
+            // =========================================================================
+            modelBuilder.Entity<OrderDetail>().HasData(
+                new OrderDetail { OrderDetailId = 1, OrderId = 1, ProductId = 1, Quantity = 1, UnitPrice = 1250000m },
+                new OrderDetail { OrderDetailId = 2, OrderId = 2, ProductId = 2, Quantity = 2, UnitPrice = 420000m },
+                new OrderDetail { OrderDetailId = 3, OrderId = 3, ProductId = 3, Quantity = 1, UnitPrice = 690000m },
+                new OrderDetail { OrderDetailId = 4, OrderId = 4, ProductId = 4, Quantity = 1, UnitPrice = 2490000m },
+                new OrderDetail { OrderDetailId = 5, OrderId = 5, ProductId = 5, Quantity = 1, UnitPrice = 980000m },
+                new OrderDetail { OrderDetailId = 6, OrderId = 6, ProductId = 6, Quantity = 1, UnitPrice = 1890000m },
+                new OrderDetail { OrderDetailId = 7, OrderId = 7, ProductId = 7, Quantity = 2, UnitPrice = 360000m },
+                new OrderDetail { OrderDetailId = 8, OrderId = 8, ProductId = 8, Quantity = 2, UnitPrice = 320000m },
+                new OrderDetail { OrderDetailId = 9, OrderId = 9, ProductId = 9, Quantity = 2, UnitPrice = 285000m },
+                new OrderDetail { OrderDetailId = 10, OrderId = 10, ProductId = 10, Quantity = 1, UnitPrice = 495000m },
+                new OrderDetail { OrderDetailId = 11, OrderId = 11, ProductId = 11, Quantity = 2, UnitPrice = 165000m },
+                new OrderDetail { OrderDetailId = 12, OrderId = 12, ProductId = 12, Quantity = 1, UnitPrice = 890000m },
+                new OrderDetail { OrderDetailId = 13, OrderId = 13, ProductId = 13, Quantity = 2, UnitPrice = 240000m },
+                new OrderDetail { OrderDetailId = 14, OrderId = 14, ProductId = 14, Quantity = 2, UnitPrice = 310000m },
+                new OrderDetail { OrderDetailId = 15, OrderId = 15, ProductId = 15, Quantity = 3, UnitPrice = 75000m }
+            );
+        }
+    }
+}

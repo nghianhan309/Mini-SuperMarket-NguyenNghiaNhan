@@ -148,7 +148,8 @@ namespace MiniSupermarket.WinForms {
                     } else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden) {
                         MessageBox.Show("Bạn không có quyền xóa nhóm hàng! (Chỉ Admin)", "Từ chối truy cập (403)", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     } else {
-                        MessageBox.Show($"Xóa thất bại! (HTTP {(int)response.StatusCode})", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        var errorBody = await response.Content.ReadAsStringAsync();
+                        MessageBox.Show($"Xóa thất bại! (HTTP {(int)response.StatusCode})\n{errorBody}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 } catch (Exception ex) {
                     MessageBox.Show("Lỗi khi xóa: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);

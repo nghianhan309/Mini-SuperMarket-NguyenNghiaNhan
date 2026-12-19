@@ -21,6 +21,7 @@ namespace MiniSupermarket.WinForms {
             this.panelLogo = new System.Windows.Forms.Panel();
             this.lblLogo = new System.Windows.Forms.Label();
             this.panelUserFooter = new System.Windows.Forms.Panel();
+            this.lblFooterUser = new System.Windows.Forms.Label();
             this.btnLogout = new System.Windows.Forms.Button();
             this.panelTopHeader = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -170,22 +171,33 @@ namespace MiniSupermarket.WinForms {
             this.panelMenuContainer.Name = "panelMenuContainer";
             this.panelMenuContainer.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
 
-            // panelUserFooter
+            // panelUserFooter (Tên nhân viên & nút Đăng xuất)
             this.panelUserFooter.BackColor = System.Drawing.Color.FromArgb(18, 22, 36);
             this.panelUserFooter.Controls.Add(this.btnLogout);
+            this.panelUserFooter.Controls.Add(this.lblFooterUser);
             this.panelUserFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelUserFooter.Height = 60;
+            this.panelUserFooter.Height = 92;
             this.panelUserFooter.Name = "panelUserFooter";
-            this.panelUserFooter.Padding = new System.Windows.Forms.Padding(12, 10, 12, 10);
+            this.panelUserFooter.Padding = new System.Windows.Forms.Padding(12, 8, 12, 10);
+
+            // lblFooterUser
+            this.lblFooterUser.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblFooterUser.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblFooterUser.ForeColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            this.lblFooterUser.Height = 32;
+            this.lblFooterUser.Name = "lblFooterUser";
+            this.lblFooterUser.Text = "👤 Nhân viên";
+            this.lblFooterUser.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
             // btnLogout
             this.btnLogout.BackColor = System.Drawing.Color.FromArgb(192, 57, 43);
             this.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLogout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnLogout.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.btnLogout.FlatAppearance.BorderSize = 0;
             this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLogout.ForeColor = System.Drawing.Color.White;
+            this.btnLogout.Height = 38;
             this.btnLogout.Name = "btnLogout";
             this.btnLogout.TabIndex = 6;
             this.btnLogout.Text = "🚪  Đăng xuất";
@@ -272,6 +284,7 @@ namespace MiniSupermarket.WinForms {
         private System.Windows.Forms.Button btnReports;
         private System.Windows.Forms.Button btnUserManage;
         private System.Windows.Forms.Panel panelUserFooter;
+        private System.Windows.Forms.Label lblFooterUser;
         private System.Windows.Forms.Button btnLogout;
         private System.Windows.Forms.Panel panelTopHeader;
         private System.Windows.Forms.Label lblTitle;

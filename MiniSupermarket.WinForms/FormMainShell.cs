@@ -12,8 +12,9 @@ namespace MiniSupermarket.WinForms {
         }
 
         private void FormMainShell_Load(object sender, EventArgs e) {
-            // 1. Hiển thị thông tin phiên người dùng đăng nhập
+            // 1. Hiển thị thông tin phiên người dùng đăng nhập (cả TopHeader lẫn panelUserFooter)
             lblUserInfo.Text = $"Nhân viên: {SessionManager.CurrentUsername} ({SessionManager.CurrentFullName}) | Vai trò: [{SessionManager.CurrentRole}]";
+            lblFooterUser.Text = $"👤 {SessionManager.CurrentFullName} ({SessionManager.CurrentRole})";
 
             // 2. Kích hoạt phân quyền giao diện theo vai trò (Role-Based Access Control)
             ApplyRolePermissions(SessionManager.CurrentRole);

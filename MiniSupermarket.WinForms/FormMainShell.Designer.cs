@@ -215,8 +215,8 @@ namespace MiniSupermarket.WinForms {
 
             // panelTopHeader
             this.panelTopHeader.BackColor = System.Drawing.Color.White;
-            this.panelTopHeader.Controls.Add(this.lblUserInfo);
             this.panelTopHeader.Controls.Add(this.lblTitle);
+            this.panelTopHeader.Controls.Add(this.lblUserInfo);
             this.panelTopHeader.Controls.Add(this.panelHeaderDivider);
             this.panelTopHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelTopHeader.Height = 60;
@@ -229,21 +229,22 @@ namespace MiniSupermarket.WinForms {
             this.panelHeaderDivider.Name = "panelHeaderDivider";
 
             // lblTitle
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.AutoSize = false;
+            this.lblTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(24, 30, 48);
-            this.lblTitle.Location = new System.Drawing.Point(20, 17);
             this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
             this.lblTitle.Text = "BÀN LÀM VIỆC HỆ THỐNG";
+            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
             // lblUserInfo
-            this.lblUserInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblUserInfo.AutoSize = false;
-            this.lblUserInfo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblUserInfo.AutoSize = true;
+            this.lblUserInfo.Dock = System.Windows.Forms.DockStyle.Right;
+            this.lblUserInfo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblUserInfo.ForeColor = System.Drawing.Color.FromArgb(41, 100, 180);
-            this.lblUserInfo.Location = new System.Drawing.Point(560, 17);
             this.lblUserInfo.Name = "lblUserInfo";
-            this.lblUserInfo.Size = new System.Drawing.Size(470, 26);
+            this.lblUserInfo.Padding = new System.Windows.Forms.Padding(0, 0, 18, 0);
             this.lblUserInfo.Text = "Xin chào: ...";
             this.lblUserInfo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 

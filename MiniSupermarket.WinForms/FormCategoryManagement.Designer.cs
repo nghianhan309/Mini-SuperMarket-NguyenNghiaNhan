@@ -255,7 +255,7 @@ namespace MiniSupermarket.WinForms
             this.lblStudentInfo.Name = "lblStudentInfo";
             this.lblStudentInfo.Size = new System.Drawing.Size(530, 20);
             this.lblStudentInfo.TabIndex = 2;
-            this.lblStudentInfo.Text = "HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI - PHÂN HỆ QUẢN LÝ NHÓM HÀNG";
+            this.lblStudentInfo.Text = "KITCHEN EXPRESS - PHÂN HỆ QUẢN LÝ NHÓM HÀNG ĐỒ GIA DỤNG NHÀ BẾP";
 
             // 
             // FormCategoryManagement

@@ -47,6 +47,18 @@ namespace MiniSupermarket.API.Controllers {
             return Ok(result);
         }
 
+        // 3b. PHONE: Tra cứu nhanh khách hàng theo số điện thoại cho quầy POS (GET /api/customers/phone/{phone})
+        [HttpGet("phone/{phone}")]
+        public async Task<IActionResult> GetByPhone(string phone) {
+            var customer = await _context.Customers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PhoneNumber == phone.Trim());
+            if (customer == null) {
+                return NotFound(new { message = "Không tìm thấy khách hàng với số điện thoại này!" });
+            }
+            return Ok(customer);
+        }
+
         // 4. CREATE: Thêm mới khách hàng vào SQL Server (POST /api/customers)
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Customer newCustomer) {

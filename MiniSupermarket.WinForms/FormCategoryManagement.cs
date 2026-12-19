@@ -30,10 +30,10 @@ namespace MiniSupermarket.WinForms {
 
         // Sự kiện Form vừa bật lên: Phân quyền giao diện, hiển thị vai trò và tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e) {
-            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa nhóm hàng
-            if (SessionManager.CurrentRole != "Admin") {
+            // Phân quyền giao diện: Admin & Warehouse được quản lý nhóm hàng; Cashier bị khóa nút Xóa
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse") {
                 btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnDelete.Text = "Xóa (Chỉ Admin/Kho)";
             }
 
             if (!string.IsNullOrEmpty(SessionManager.CurrentRole)) {

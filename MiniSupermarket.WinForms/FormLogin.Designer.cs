@@ -67,7 +67,7 @@ namespace MiniSupermarket.WinForms {
             this.txtUser.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.txtUser.Location = new System.Drawing.Point(55, 136);
             this.txtUser.Name = "txtUser";
-            this.txtUser.PlaceholderText = "Nhập admin hoặc cashier...";
+            this.txtUser.PlaceholderText = "Nhập admin01, cashier01 hoặc ware01...";
             this.txtUser.Size = new System.Drawing.Size(330, 27);
             this.txtUser.TabIndex = 2;
 
@@ -110,7 +110,7 @@ namespace MiniSupermarket.WinForms {
             this.lblHint.Name = "lblHint";
             this.lblHint.Size = new System.Drawing.Size(440, 22);
             this.lblHint.TabIndex = 6;
-            this.lblHint.Text = "Tài khoản mẫu: admin / 123456  |  cashier / 123456";
+            this.lblHint.Text = "Mẫu (MK 123456): admin01 (Admin) | cashier01 (Cashier) | ware01 (Warehouse)";
             this.lblHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             // FormLogin

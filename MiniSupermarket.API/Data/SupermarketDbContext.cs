@@ -59,24 +59,24 @@ namespace MiniSupermarket.API.Data {
                 .OnDelete(DeleteBehavior.Restrict);
 
             // =========================================================================
-            // 1. BẢNG USERS (15 dòng mẫu - Nhân viên cửa hàng Kitchen Express)
+            // 1. BẢNG USERS (15 dòng mẫu phân quyền Admin / Cashier / Warehouse - Buổi 4)
             // =========================================================================
             modelBuilder.Entity<User>().HasData(
-                new User { UserId = 1, Username = "admin", Password = "123456", FullName = "Nguyễn Nghĩa Nhân", Role = "Admin", PhoneNumber = "0901000001", IsActive = true },
-                new User { UserId = 2, Username = "cashier", Password = "123456", FullName = "Trần Minh Tuấn", Role = "Cashier", PhoneNumber = "0901000002", IsActive = true },
-                new User { UserId = 3, Username = "cashier02", Password = "123456", FullName = "Lê Thị Kim Anh", Role = "Cashier", PhoneNumber = "0901000003", IsActive = true },
-                new User { UserId = 4, Username = "cashier03", Password = "123456", FullName = "Phạm Quốc Huy", Role = "Cashier", PhoneNumber = "0901000004", IsActive = true },
-                new User { UserId = 5, Username = "cashier04", Password = "123456", FullName = "Võ Ngọc Hân", Role = "Cashier", PhoneNumber = "0901000005", IsActive = true },
-                new User { UserId = 6, Username = "cashier05", Password = "123456", FullName = "Đặng Gia Bảo", Role = "Cashier", PhoneNumber = "0901000006", IsActive = true },
-                new User { UserId = 7, Username = "cashier06", Password = "123456", FullName = "Bùi Thảo Vy", Role = "Cashier", PhoneNumber = "0901000007", IsActive = true },
-                new User { UserId = 8, Username = "cashier07", Password = "123456", FullName = "Hoàng Anh Khoa", Role = "Cashier", PhoneNumber = "0901000008", IsActive = true },
-                new User { UserId = 9, Username = "cashier08", Password = "123456", FullName = "Đỗ Mỹ Linh", Role = "Cashier", PhoneNumber = "0901000009", IsActive = true },
-                new User { UserId = 10, Username = "cashier09", Password = "123456", FullName = "Ngô Thanh Tùng", Role = "Cashier", PhoneNumber = "0901000010", IsActive = true },
-                new User { UserId = 11, Username = "cashier10", Password = "123456", FullName = "Dương Bảo Ngọc", Role = "Cashier", PhoneNumber = "0901000011", IsActive = true },
-                new User { UserId = 12, Username = "manager01", Password = "123456", FullName = "Phan Văn Hùng", Role = "Admin", PhoneNumber = "0901000012", IsActive = true },
-                new User { UserId = 13, Username = "manager02", Password = "123456", FullName = "Huỳnh Thu Trang", Role = "Admin", PhoneNumber = "0901000013", IsActive = true },
-                new User { UserId = 14, Username = "cashier11", Password = "123456", FullName = "Trương Hữu Nghĩa", Role = "Cashier", PhoneNumber = "0901000014", IsActive = true },
-                new User { UserId = 15, Username = "cashier12", Password = "123456", FullName = "Lý Thanh Trúc", Role = "Cashier", PhoneNumber = "0901000015", IsActive = true }
+                new User { UserId = 1, Username = "admin01", Password = "123456", FullName = "Nguyễn Quản Trị", Role = "Admin", PhoneNumber = "0901000001", IsActive = true },
+                new User { UserId = 2, Username = "admin02", Password = "123456", FullName = "Trần Giám Đốc", Role = "Admin", PhoneNumber = "0901000002", IsActive = true },
+                new User { UserId = 3, Username = "cashier01", Password = "123456", FullName = "Lê Thu Ngân", Role = "Cashier", PhoneNumber = "0901000003", IsActive = true },
+                new User { UserId = 4, Username = "cashier02", Password = "123456", FullName = "Phạm Bán Hàng", Role = "Cashier", PhoneNumber = "0901000004", IsActive = true },
+                new User { UserId = 5, Username = "cashier03", Password = "123456", FullName = "Hoàng Thu Ngân", Role = "Cashier", PhoneNumber = "0901000005", IsActive = true },
+                new User { UserId = 6, Username = "cashier04", Password = "123456", FullName = "Vũ Thị Quầy", Role = "Cashier", PhoneNumber = "0901000006", IsActive = true },
+                new User { UserId = 7, Username = "cashier05", Password = "123456", FullName = "Đỗ Bán Lẻ", Role = "Cashier", PhoneNumber = "0901000007", IsActive = true },
+                new User { UserId = 8, Username = "ware01", Password = "123456", FullName = "Ngô Quản Kho", Role = "Warehouse", PhoneNumber = "0901000008", IsActive = true },
+                new User { UserId = 9, Username = "ware02", Password = "123456", FullName = "Bùi Kiểm Kê", Role = "Warehouse", PhoneNumber = "0901000009", IsActive = true },
+                new User { UserId = 10, Username = "ware03", Password = "123456", FullName = "Dương Thủ Kho", Role = "Warehouse", PhoneNumber = "0901000010", IsActive = true },
+                new User { UserId = 11, Username = "ware04", Password = "123456", FullName = "Lý Nhập Hàng", Role = "Warehouse", PhoneNumber = "0901000011", IsActive = true },
+                new User { UserId = 12, Username = "admin_backup", Password = "123456", FullName = "Đặng Hỗ Trợ", Role = "Admin", PhoneNumber = "0901000012", IsActive = true },
+                new User { UserId = 13, Username = "cashier06", Password = "123456", FullName = "Hồ Ca Chiều", Role = "Cashier", PhoneNumber = "0901000013", IsActive = true },
+                new User { UserId = 14, Username = "ware05", Password = "123456", FullName = "Trương Vận Chuyển", Role = "Warehouse", PhoneNumber = "0901000014", IsActive = true },
+                new User { UserId = 15, Username = "supervisor", Password = "123456", FullName = "Mai Giám Sát", Role = "Admin", PhoneNumber = "0901000015", IsActive = true }
             );
 
             // =========================================================================

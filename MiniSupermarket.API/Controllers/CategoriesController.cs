@@ -48,8 +48,9 @@ namespace MiniSupermarket.API.Controllers {
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới nhóm hàng vào SQL Server (POST /api/categories)
+        // 4. CREATE: Thêm mới nhóm hàng vào SQL Server (POST /api/categories - Admin & Warehouse)
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCat) {
             if (!ModelState.IsValid) {
                 return BadRequest(ModelState);
@@ -61,8 +62,9 @@ namespace MiniSupermarket.API.Controllers {
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
-        // 5. UPDATE: Cập nhật nhóm hàng vào SQL Server (PUT /api/categories/{id})
+        // 5. UPDATE: Cập nhật nhóm hàng vào SQL Server (PUT /api/categories/{id} - Admin & Warehouse)
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCat) {
             if (!ModelState.IsValid) {
                 return BadRequest(ModelState);
@@ -79,9 +81,9 @@ namespace MiniSupermarket.API.Controllers {
             return NoContent();
         }
 
-        // 6. DELETE: Chỉ Admin mới được xóa nhóm hàng khỏi SQL Server (DELETE /api/categories/{id})
+        // 6. DELETE: Admin và Warehouse được xóa nhóm hàng khỏi SQL Server (DELETE /api/categories/{id})
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Delete(int id) {
             var cat = await _context.Categories.FindAsync(id);
             if (cat == null) {

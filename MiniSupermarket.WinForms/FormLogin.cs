@@ -38,33 +38,37 @@ namespace MiniSupermarket.WinForms {
                 var response = await _client.PostAsJsonAsync("auth/login", loginData);
 
                 if (response.IsSuccessStatusCode) {
-                    // Đọc chuỗi JSON trả về từ Server khi đăng nhập thành công
                     var jsonString = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(jsonString);
 
-                    // Trích xuất Token và Role lưu vào lớp tĩnh SessionManager dùng chung toàn ứng dụng
+                    // Trích xuất Token, Role và FullName lưu vào SessionManager
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                     SessionManager.CurrentUsername = username;
+                    SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fn)
+                        ? (fn.GetString() ?? username)
+                        : username;
 
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Đăng nhập thành công!\nNhân viên: {SessionManager.CurrentFullName}\nVai trò: {SessionManager.CurrentRole}",
+                        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Mở Bảng điều khiển chính (Form1) chứa cả Quản lý Nhóm hàng & Quản lý Khách hàng
-                    using Form1 mainForm = new Form1();
+                    // Mở Khung điều khiển chính FormMainShell (Single-Form Architecture)
+                    using FormMainShell mainShell = new FormMainShell();
                     this.Hide();
-                    var result = mainForm.ShowDialog();
+                    var result = mainShell.ShowDialog();
 
                     if (result == DialogResult.Retry) {
                         // Người dùng bấm Đăng xuất -> Xóa phiên và hiện lại màn hình Đăng nhập
                         SessionManager.Clear();
                         txtPass.Clear();
+                        txtUser.Clear();
                         txtUser.Focus();
                         this.Show();
                     } else {
                         this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
                     }
                 } else {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Sai tài khoản, mật khẩu hoặc tài khoản đã bị khóa!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             } catch (Exception ex) {
                 MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);

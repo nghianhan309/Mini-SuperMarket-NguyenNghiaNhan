@@ -14,14 +14,19 @@ namespace MiniSupermarket.WinForms {
         // Lưu trữ tên tài khoản đang đăng nhập
         public static string CurrentUsername { get; set; } = string.Empty;
 
-        // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
+        // Lưu trữ họ tên nhân viên đang đăng nhập
+        public static string CurrentFullName { get; set; } = string.Empty;
+
+        // Lưu trữ vai trò người dùng (Admin / Cashier / Warehouse) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
 
         // Xóa phiên làm việc khi đăng xuất
         public static void Clear() {
             JwtToken = string.Empty;
             CurrentUsername = string.Empty;
+            CurrentFullName = string.Empty;
             CurrentRole = string.Empty;
+            ApiClientService.ClearAuthorizationHeader();
         }
     }
 
@@ -34,6 +39,22 @@ namespace MiniSupermarket.WinForms {
         private static readonly HttpClient _client = new HttpClient(_handler) {
             BaseAddress = new Uri("https://localhost:7123/api/") // Đảm bảo số Port khớp với MiniSupermarket.API
         };
+
+        // Thuộc tính Client dùng chung cho tất cả Form con — luôn tự động gắn Bearer Token mới nhất
+        public static HttpClient Client {
+            get {
+                if (!string.IsNullOrEmpty(SessionManager.JwtToken)) {
+                    _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+                } else {
+                    _client.DefaultRequestHeaders.Authorization = null;
+                }
+                return _client;
+            }
+        }
+
+        public static void ClearAuthorizationHeader() {
+            _client.DefaultRequestHeaders.Authorization = null;
+        }
 
         // Tạo HttpClient mới có đính kèm Bearer Token bảo mật và bỏ qua lỗi SSL localhost
         public static HttpClient CreateAuthenticatedClient() {
@@ -59,6 +80,9 @@ namespace MiniSupermarket.WinForms {
                 SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                 SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                 SessionManager.CurrentUsername = username;
+                if (doc.RootElement.TryGetProperty("fullName", out var fullNameProp)) {
+                    SessionManager.CurrentFullName = fullNameProp.GetString() ?? username;
+                }
                 return true;
             }
             return false;
@@ -66,8 +90,7 @@ namespace MiniSupermarket.WinForms {
 
         // Hàm gọi API lấy dữ liệu có gắn kèm Bearer Token bảo mật
         public static async Task<string> GetDataWithTokenAsync(string endpoint) {
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            var response = await _client.GetAsync(endpoint);
+            var response = await Client.GetAsync(endpoint);
             if (response.IsSuccessStatusCode) {
                 return await response.Content.ReadAsStringAsync();
             } else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) {

@@ -71,6 +71,45 @@ namespace MiniSupermarket.API.Controllers {
             });
         }
 
+        // 2b. UPDATE: Cập nhật họ tên & phân quyền Role (và mật khẩu nếu có nhập) (PUT /api/users/{id})
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateUserRequestDto request) {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) {
+                return NotFound(new { message = "Không tìm thấy tài khoản cần cập nhật!" });
+            }
+
+            var allowedRoles = new[] { "Admin", "Cashier", "Warehouse" };
+            if (!allowedRoles.Contains(request.Role)) {
+                return BadRequest(new { message = "Vai trò không hợp lệ! Chỉ chấp nhận Admin, Cashier hoặc Warehouse." });
+            }
+
+            var currentUsername = User.Identity?.Name;
+            if (string.Equals(user.Username, currentUsername, StringComparison.OrdinalIgnoreCase) && request.Role != "Admin") {
+                return BadRequest(new { message = "Không thể tự hạ quyền Admin của tài khoản đang đăng nhập!" });
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.FullName)) {
+                user.FullName = request.FullName.Trim();
+            }
+            user.Role = request.Role;
+
+            if (!string.IsNullOrWhiteSpace(request.Password)) {
+                user.Password = request.Password.Trim();
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new {
+                Id = user.UserId,
+                user.Username,
+                user.FullName,
+                user.Role,
+                user.IsActive,
+                message = $"Đã cập nhật tài khoản '{user.Username}' sang vai trò {user.Role}!"
+            });
+        }
+
         // 3. RESET PASSWORD: Đặt lại mật khẩu về mặc định 123456 (PUT /api/users/{id}/reset-password)
         [HttpPut("{id:int}/reset-password")]
         public async Task<IActionResult> ResetPassword(int id) {
@@ -114,5 +153,11 @@ namespace MiniSupermarket.API.Controllers {
         public string FullName { get; set; } = string.Empty;
         public string Role { get; set; } = "Cashier";
         public string? PhoneNumber { get; set; }
+    }
+
+    public class UpdateUserRequestDto {
+        public string FullName { get; set; } = string.Empty;
+        public string Role { get; set; } = "Cashier";
+        public string? Password { get; set; }
     }
 }

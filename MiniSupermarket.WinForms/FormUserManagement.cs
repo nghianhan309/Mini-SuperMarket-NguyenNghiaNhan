@@ -79,6 +79,34 @@ namespace MiniSupermarket.WinForms {
             }
         }
 
+        private async void btnUpdateUser_Click(object sender, EventArgs e) {
+            if (_selectedUserId <= 0) {
+                MessageBox.Show("Vui lòng chọn một tài khoản trên danh sách để cập nhật!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var updateData = new {
+                FullName = txtFullName.Text.Trim(),
+                Role = cboRole.SelectedItem?.ToString() ?? "Cashier",
+                Password = txtPassword.Text.Trim()
+            };
+
+            try {
+                var res = await ApiClientService.Client.PutAsJsonAsync($"users/{_selectedUserId}", updateData);
+                if (res.IsSuccessStatusCode) {
+                    MessageBox.Show($"Đã lưu thay đổi! Tài khoản '{txtUsername.Text}' hiện có vai trò: {updateData.Role}.",
+                        "Cập nhật thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    txtPassword.Clear();
+                    await LoadUsersAsync();
+                } else {
+                    var err = await res.Content.ReadAsStringAsync();
+                    MessageBox.Show($"Cập nhật thất bại! (HTTP {(int)res.StatusCode})\n{err}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            } catch (Exception ex) {
+                MessageBox.Show("Lỗi khi cập nhật tài khoản: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private async void btnResetPassword_Click(object sender, EventArgs e) {
             if (_selectedUserId <= 0) {
                 MessageBox.Show("Vui lòng chọn một tài khoản trên danh sách!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);

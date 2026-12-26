@@ -237,6 +237,7 @@ namespace MiniSupermarket.WinForms {
             this.lblTitle.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
             this.lblTitle.Text = "BÀN LÀM VIỆC HỆ THỐNG";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblTitle.UseMnemonic = false;
 
             // lblUserInfo
             this.lblUserInfo.AutoSize = true;
@@ -256,13 +257,14 @@ namespace MiniSupermarket.WinForms {
             // FormMainShell
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1280, 720);
+            this.ClientSize = new System.Drawing.Size(1200, 650);
             this.Controls.Add(this.panelMainContent);
             this.Controls.Add(this.panelTopHeader);
             this.Controls.Add(this.panelSidebar);
-            this.MinimumSize = new System.Drawing.Size(1024, 640);
+            this.MinimumSize = new System.Drawing.Size(1024, 620);
             this.Name = "FormMainShell";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Text = "Kitchen Express - Hệ thống Quản lý Bán lẻ & Tồn kho Đồ gia dụng Nhà bếp";
             this.Load += new System.EventHandler(this.FormMainShell_Load);
             this.panelSidebar.ResumeLayout(false);

@@ -15,16 +15,16 @@ namespace MiniSupermarket.API.Controllers {
             _context = context;
         }
 
-        // 1. CHECKOUT: Thanh toán hóa đơn tại quầy POS (Admin & Cashier)
+        // 1. CHECKOUT: Thanh toán hóa đơn tại quầy POS WinForms (Admin & Cashier)
         [HttpPost("checkout")]
         [Authorize(Roles = "Admin,Cashier")]
-        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request) {
+        public async Task<IActionResult> Checkout([FromBody] PosOrderRequestDto request) {
             if (request.Items == null || request.Items.Count == 0) {
                 return BadRequest(new { message = "Giỏ hàng đang trống!" });
             }
 
             var cashierUsername = !string.IsNullOrWhiteSpace(request.CashierUsername)
-                ? request.CashierUsername
+                ? request.CashierUsername.Trim()
                 : User.Identity?.Name ?? "admin01";
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == cashierUsername);
@@ -39,6 +39,7 @@ namespace MiniSupermarket.API.Controllers {
             }
 
             decimal totalAmount = 0;
+            int totalItems = 0;
             var orderDetails = new List<OrderDetail>();
 
             foreach (var item in request.Items) {
@@ -54,21 +55,33 @@ namespace MiniSupermarket.API.Controllers {
                 }
 
                 decimal unitPrice = item.UnitPrice > 0 ? item.UnitPrice : product.Price;
-                totalAmount += unitPrice * item.Quantity;
+                decimal lineTotal = unitPrice * item.Quantity;
+                totalAmount += lineTotal;
+                totalItems += item.Quantity;
 
-                // Trừ tồn kho thực tế trong SQL Server
                 product.StockQuantity -= item.Quantity;
 
                 orderDetails.Add(new OrderDetail {
                     ProductId = product.ProductId,
                     Quantity = item.Quantity,
-                    UnitPrice = unitPrice
+                    UnitPrice = unitPrice,
+                    LineTotal = lineTotal
                 });
             }
 
+            int addedPoints = (int)(totalAmount / 10000m);
+            var now = DateTime.Now;
+            string orderCode = $"HD-{now:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 4).ToUpper()}";
+
             var order = new Order {
-                OrderDate = DateTime.Now,
+                OrderCode = orderCode,
+                CreatedDate = now,
+                OrderDate = now,
+                CashierUsername = user.Username,
+                TotalItems = totalItems,
+                FinalAmount = totalAmount,
                 TotalAmount = totalAmount,
+                RewardPoints = addedPoints,
                 PaymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod) ? "Tiền mặt" : request.PaymentMethod,
                 Status = "Hoàn thành",
                 UserId = user.UserId,
@@ -76,9 +89,7 @@ namespace MiniSupermarket.API.Controllers {
                 OrderDetails = orderDetails
             };
 
-            // Cộng điểm tích lũy cho khách hàng thân thiết (1 điểm / 10.000đ)
             if (customer != null) {
-                int addedPoints = (int)(totalAmount / 10000m);
                 customer.RewardPoints += addedPoints;
                 customer.MembershipRank = customer.RewardPoints switch {
                     >= 500 => "Bạch Kim",
@@ -94,13 +105,14 @@ namespace MiniSupermarket.API.Controllers {
             return Ok(new {
                 success = true,
                 orderId = order.OrderId,
+                orderCode = order.OrderCode,
                 totalAmount = order.TotalAmount,
                 customerName = customer?.CustomerName ?? "Khách vãng lai",
                 message = "Thanh toán thành công và đã lưu hóa đơn vào SQL Server!"
             });
         }
 
-        // 2. QUICK REPORT: Báo cáo Doanh thu nhanh (Chỉ Admin)
+        // 2. QUICK REPORT: Báo cáo Doanh thu nhanh cho WinForms FormQuickReport (Chỉ Admin)
         [HttpGet("quick-report")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetQuickReport([FromQuery] DateTime? date = null) {
@@ -115,13 +127,13 @@ namespace MiniSupermarket.API.Controllers {
             if (date.HasValue) {
                 var targetDate = date.Value.Date;
                 var nextDate = targetDate.AddDays(1);
-                query = query.Where(o => o.OrderDate >= targetDate && o.OrderDate < nextDate);
+                query = query.Where(o => o.CreatedDate >= targetDate && o.CreatedDate < nextDate);
             }
 
-            var orders = await query.OrderByDescending(o => o.OrderDate).ToListAsync();
+            var orders = await query.OrderByDescending(o => o.CreatedDate).ToListAsync();
 
             int totalOrders = orders.Count;
-            decimal totalRevenue = orders.Sum(o => o.TotalAmount);
+            decimal totalRevenue = orders.Sum(o => o.FinalAmount > 0 ? o.FinalAmount : o.TotalAmount);
 
             var bestSellerGroup = orders
                 .SelectMany(o => o.OrderDetails ?? Enumerable.Empty<OrderDetail>())
@@ -139,11 +151,11 @@ namespace MiniSupermarket.API.Controllers {
 
             var orderSummaries = orders.Select(o => new {
                 o.OrderId,
-                o.OrderDate,
-                Cashier = o.User != null ? o.User.FullName : string.Empty,
+                OrderDate = o.CreatedDate,
+                Cashier = o.User != null ? o.User.FullName : o.CashierUsername,
                 Customer = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
                 o.PaymentMethod,
-                o.TotalAmount,
+                TotalAmount = o.FinalAmount > 0 ? o.FinalAmount : o.TotalAmount,
                 o.Status
             }).ToList();
 
@@ -156,14 +168,14 @@ namespace MiniSupermarket.API.Controllers {
         }
     }
 
-    public class CheckoutRequestDto {
+    public class PosOrderRequestDto {
         public string CashierUsername { get; set; } = string.Empty;
         public string? CustomerPhone { get; set; }
         public string? PaymentMethod { get; set; }
-        public List<CheckoutItemDto> Items { get; set; } = new();
+        public List<PosOrderItemDto> Items { get; set; } = new();
     }
 
-    public class CheckoutItemDto {
+    public class PosOrderItemDto {
         public int ProductId { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
